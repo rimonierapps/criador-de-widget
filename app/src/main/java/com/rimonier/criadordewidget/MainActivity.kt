@@ -27,9 +27,8 @@ open class MainActivity : Activity() {
         configuring=if(this is ConfigureActivity) intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,AppWidgetManager.INVALID_APPWIDGET_ID) else AppWidgetManager.INVALID_APPWIDGET_ID
         if(this is ConfigureActivity) {
             setResult(RESULT_CANCELED)
-            if(configuring==AppWidgetManager.INVALID_APPWIDGET_ID) { finish();return }
-            val existing=store.bound(configuring)
-            editor(existing?.copy(key=java.util.UUID.randomUUID().toString()) ?: WidgetConfig())
+            if(configuring==AppWidgetManager.INVALID_APPWIDGET_ID || configuring !in WidgetProvider.ids(this)) { finish();return }
+            widgetPicker()
         } else {
             val key=intent.getStringExtra("edit")
             val c=key?.let(store::get)
@@ -58,9 +57,19 @@ open class MainActivity : Activity() {
     private fun home() {
         editing=null;layout()
         root.addView(text("Criador de Widget",28,bold=true))
-        root.addView(text("V1 · Meus widgets",14,mint))
+        root.addView(text("V2 · Meus widgets",14,mint))
         root.addView(button("+ Criar widget"){ editor(WidgetConfig()) })
         root.addView(button("Permissões"){ permissions() })
+        val pending = WidgetProvider.ids(this).filter { store.bound(it)==null }
+        if(pending.isNotEmpty()) {
+            root.addView(text("Widgets na tela inicial sem modelo",18,bold=true))
+            pending.forEach { id ->
+                root.addView(button("Configurar widget #$id") {
+                    startActivity(Intent(this, ConfigureActivity::class.java)
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id))
+                })
+            }
+        }
         val list=store.all()
         if(list.isEmpty()) root.addView(text("Nenhum widget criado. Toque em Criar widget para começar.",16))
         list.forEach { c ->
@@ -87,19 +96,44 @@ open class MainActivity : Activity() {
     }
     private fun pin(c:WidgetConfig) {
         val m=AppWidgetManager.getInstance(this)
-        if(!m.isRequestPinAppWidgetSupported) { Toast.makeText(this,"Adicione pelo menu de widgets da tela inicial e selecione este modelo.",Toast.LENGTH_LONG).show();return }
+        if(!m.isRequestPinAppWidgetSupported) {
+            Toast.makeText(this,"Adicione pelo menu de widgets da tela inicial e escolha este modelo. Se necessário, toque no widget para configurar.",Toast.LENGTH_LONG).show()
+            return
+        }
         val i=Intent(this,WidgetActions::class.java).setAction("pinned").putExtra("key",c.key)
         val flags=PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-        m.requestPinAppWidget(ComponentName(this,WidgetProvider::class.java),null,PendingIntent.getBroadcast(this,c.key.hashCode(),i,flags))
+        if(!m.requestPinAppWidget(ComponentName(this,WidgetProvider::class.java),null,PendingIntent.getBroadcast(this,c.key.hashCode(),i,flags))) {
+            Toast.makeText(this,"Use o menu de widgets da tela inicial e escolha o modelo.",Toast.LENGTH_LONG).show()
+        }
+    }
+    private fun widgetPicker() {
+        editing=null
+        layout()
+        root.addView(text("Escolher widget",26,bold=true))
+        val current=store.bound(configuring)
+        if(current!=null) {
+            root.addView(text("Modelo atual: ${current.name}",16,mint,true))
+            root.addView(button("Manter modelo atual"){ bindAndFinish(current) })
+            root.addView(button("Editar modelo atual"){ editor(current) })
+        }
+        val models=store.all()
+        if(models.isNotEmpty()) {
+            root.addView(text("Modelos salvos",18,bold=true))
+            models.forEach { model ->
+                root.addView(button(model.name){ bindAndFinish(model) })
+            }
+        } else {
+            root.addView(text("Nenhum modelo salvo. Crie um para este widget.",16))
+        }
+        root.addView(button("+ Criar novo modelo"){ editor(WidgetConfig()) })
+        root.addView(button("Cancelar"){ finish() })
     }
     private fun editor(initial:WidgetConfig) {
         editing=initial
         layout()
         root.addView(text("Editar widget",26,bold=true))
-        if(configuring!=AppWidgetManager.INVALID_APPWIDGET_ID && store.all().isNotEmpty()) {
-            root.addView(button("Usar modelo salvo"){
-                val list=store.all();AlertDialog.Builder(this).setTitle("Escolher modelo").setItems(list.map{it.name}.toTypedArray()){_,which-> bindAndFinish(list[which])}.show()
-            })
+        if(configuring!=AppWidgetManager.INVALID_APPWIDGET_ID) {
+            root.addView(button("Voltar aos modelos salvos"){ widgetPicker() })
         }
         var current=initial
         val preview=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(14),dp(14),dp(14)) }
@@ -182,7 +216,13 @@ open class MainActivity : Activity() {
         show()
     }
     private fun bindAndFinish(c:WidgetConfig) {
-        store.bind(configuring,c.key);WidgetProvider.render(this,configuring)
+        if(configuring !in WidgetProvider.ids(this) || store.get(c.key)==null) {
+            Toast.makeText(this,"Widget ou modelo indisponível. Tente novamente.",Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
+        store.bind(configuring,c.key)
+        WidgetProvider.refresh(this)
         setResult(RESULT_OK,Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,configuring));finish()
     }
 }

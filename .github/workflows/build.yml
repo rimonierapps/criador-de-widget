@@ -29,17 +29,17 @@ jobs:
       - name: Compilar
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug
       - name: Preparar APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Criador-de-Widget-v1.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk Criador-de-Widget-v2.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Criador-de-Widget-v1
-          path: Criador-de-Widget-v1.apk
+          name: Criador-de-Widget-v2
+          path: Criador-de-Widget-v2.apk
       - name: Publicar release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1-build-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" Criador-de-Widget-v1.apk --target "$GITHUB_SHA" --title "Criador de Widget v1 · build ${GITHUB_RUN_NUMBER}" --notes "APK instalado manualmente; versão de testes."
+          TAG="v2-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" Criador-de-Widget-v2.apk --target "$GITHUB_SHA" --title "Criador de Widget v2 · build ${GITHUB_RUN_NUMBER}" --notes "APK instalado manualmente; versão de testes."
       - name: Enviar APK ao Telegram
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -51,8 +51,8 @@ jobs:
           fi
           curl --silent --show-error --fail --output /dev/null \
             -F "chat_id=$TELEGRAM_CHAT_ID" \
-            -F "document=@Criador-de-Widget-v1.apk" \
-            -F "caption=Criador de Widget v1 · build $GITHUB_RUN_NUMBER" \
+            -F "document=@Criador-de-Widget-v2.apk" \
+            -F "caption=Criador de Widget v2 · build $GITHUB_RUN_NUMBER" \
             "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendDocument"
       - name: Avisar falha no Telegram
         if: failure()
@@ -63,6 +63,6 @@ jobs:
           if [ -n "$TELEGRAM_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
             curl --silent --show-error --fail --output /dev/null \
               --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" \
-              --data-urlencode "text=Falha no Criador de Widget v1: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+              --data-urlencode "text=Falha no Criador de Widget v2: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
               "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage"
           fi

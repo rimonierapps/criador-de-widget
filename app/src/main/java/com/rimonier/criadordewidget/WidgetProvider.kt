@@ -17,7 +17,23 @@ class WidgetProvider: AppWidgetProvider() {
         fun refresh(c:Context) { ids(c).forEach { render(c,it) } }
         fun render(c:Context,id:Int) {
             val store = Store(c)
-            val conf = store.bound(id) ?: WidgetConfig(name="Criador de Widget")
+            val conf = store.bound(id)
+            if (conf == null) {
+                // Hosts may skip configuration or omit the pin callback. Never render an unrelated default.
+                val r = RemoteViews(c.packageName, R.layout.widget_unconfigured)
+                val intent = Intent(c, ConfigureActivity::class.java)
+                    .setAction(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                val pending = PendingIntent.getActivity(c, id, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                r.setTextViewText(R.id.title, "Configurar widget")
+                r.setTextViewText(R.id.body, "Toque para escolher um modelo salvo")
+                r.setOnClickPendingIntent(R.id.root, pending)
+                r.setOnClickPendingIntent(R.id.title, pending)
+                r.setOnClickPendingIntent(R.id.body, pending)
+                AppWidgetManager.getInstance(c).updateAppWidget(id, r)
+                return
+            }
             val r=RemoteViews(c.packageName,R.layout.widget)
             r.setInt(R.id.root,"setBackgroundColor",conf.color)
             r.setTextViewText(R.id.title,conf.name)

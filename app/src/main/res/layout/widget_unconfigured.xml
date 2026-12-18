@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical"
+    android:padding="12dp" android:background="#DF182524">
+    <TextView android:id="@+id/title" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="Configurar widget"
+        android:textStyle="bold" android:textSize="16sp" android:textColor="#FFFFFF"/>
+    <TextView android:id="@+id/body" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="Toque para escolher um modelo salvo"
+        android:textSize="14sp" android:textColor="#AAE4C9"/>
+</LinearLayout>
