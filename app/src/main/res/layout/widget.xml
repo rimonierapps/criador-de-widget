@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:orientation="vertical" android:padding="12dp" android:background="#DF182524" android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="16sp" android:maxLines="1" android:ellipsize="end"/>
+    <TextClock android:id="@+id/clock" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="28sp" android:textColor="#FFFFFF" android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:visibility="gone"/>
+    <TextView android:id="@+id/body" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:textColor="#E5F2ED" android:textSize="14sp" android:ellipsize="end" android:gravity="top"/>
+    <LinearLayout android:id="@+id/media" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:visibility="gone">
+        <TextView android:id="@+id/prev" android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp" android:gravity="center" android:text="Anterior" android:textColor="#FFFFFF"/>
+        <TextView android:id="@+id/play" android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp" android:gravity="center" android:text="Pausar" android:textColor="#FFFFFF"/>
+        <TextView android:id="@+id/next" android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp" android:gravity="center" android:text="Próxima" android:textColor="#FFFFFF"/>
+    </LinearLayout>
+</LinearLayout>
