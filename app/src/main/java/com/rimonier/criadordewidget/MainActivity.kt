@@ -40,7 +40,7 @@ open class MainActivity : Activity() {
     private fun dp(x:Int)=(x*resources.displayMetrics.density).toInt()
     private fun shape(color:Int,r:Int=18)=GradientDrawable().apply { setColor(color);cornerRadius=dp(r).toFloat() }
     private fun layout() {
-        val sc=ScrollView(this).apply { fillViewport=true;setBackgroundColor(bg) }
+        val sc=ScrollView(this).apply { isFillViewport=true;setBackgroundColor(bg) }
         root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20)) }
         sc.addView(root)
         sc.setOnApplyWindowInsetsListener { v,insets ->
