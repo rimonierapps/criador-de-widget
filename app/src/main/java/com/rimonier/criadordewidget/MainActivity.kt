@@ -57,7 +57,7 @@ open class MainActivity : Activity() {
     private fun home() {
         editing=null;layout()
         root.addView(text("Criador de Widget",28,bold=true))
-        root.addView(text("V2 · Meus widgets",14,mint))
+        root.addView(text("V3 · Meus widgets",14,mint))
         root.addView(button("+ Criar widget"){ editor(WidgetConfig()) })
         root.addView(button("Permissões"){ permissions() })
         val pending = WidgetProvider.ids(this).filter { store.bound(it)==null }

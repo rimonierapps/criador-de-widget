@@ -29,31 +29,34 @@ jobs:
       - name: Compilar
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug
       - name: Preparar APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Criador-de-Widget-v2.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk Criador-de-Widget-v3.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Criador-de-Widget-v2
-          path: Criador-de-Widget-v2.apk
+          name: Criador-de-Widget-v3
+          path: Criador-de-Widget-v3.apk
       - name: Publicar release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v2-build-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" Criador-de-Widget-v2.apk --target "$GITHUB_SHA" --title "Criador de Widget v2 · build ${GITHUB_RUN_NUMBER}" --notes "APK instalado manualmente; versão de testes."
+          TAG="v3-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" Criador-de-Widget-v3.apk --target "$GITHUB_SHA" --title "Criador de Widget v3 · build ${GITHUB_RUN_NUMBER}" --notes "APK instalado manualmente; versão de testes."
       - name: Enviar APK ao Telegram
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ -z "$TELEGRAM_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
-            echo "::warning::Secrets TELEGRAM_TOKEN e TELEGRAM_CHAT_ID indisponíveis neste repositório."
-            exit 0
+            echo "::error::Secrets TELEGRAM_TOKEN e TELEGRAM_CHAT_ID indisponíveis neste repositório."
+            exit 1
           fi
-          curl --silent --show-error --fail --output /dev/null \
+          curl --silent --show-error --fail --output "$RUNNER_TEMP/telegram-response.json" \
             -F "chat_id=$TELEGRAM_CHAT_ID" \
-            -F "document=@Criador-de-Widget-v2.apk" \
-            -F "caption=Criador de Widget v2 · build $GITHUB_RUN_NUMBER" \
+            -F "document=@Criador-de-Widget-v3.apk" \
+            -F "caption=Criador de Widget v3 · build $GITHUB_RUN_NUMBER" \
             "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendDocument"
+          jq -e ' .ok == true ' "$RUNNER_TEMP/telegram-response.json" >/dev/null
+          echo "APK enviado ao Telegram com sucesso."
+          rm -f "$RUNNER_TEMP/telegram-response.json"
       - name: Avisar falha no Telegram
         if: failure()
         env:
@@ -63,6 +66,6 @@ jobs:
           if [ -n "$TELEGRAM_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
             curl --silent --show-error --fail --output /dev/null \
               --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" \
-              --data-urlencode "text=Falha no Criador de Widget v2: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+              --data-urlencode "text=Falha no Criador de Widget v3: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
               "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage"
           fi
